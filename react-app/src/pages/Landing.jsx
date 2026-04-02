@@ -269,48 +269,185 @@ function HeroMagneticBtn({ onClick }) {
   );
 }
 
-function HeroSection({ scrollY, onEnter }) {
-  const textY = useTransform(scrollY, [0, 800], [0, -120]);
-  const gaugeY = useTransform(scrollY, [0, 800], [0, -40]);
-  const opacity = useTransform(scrollY, [0, 500], [1, 0]);
-  const bgScale = useTransform(scrollY, [0, 600], [1, 1.15]);
-
-  const cardRef = useRef(null);
-  const { springRX, springRY, onMove, onLeave } = useTilt(cardRef, 6);
-
-  /* AQI counter + pulse on done */
-  const [aqiVal, setAqiVal] = useState(0);
-  const [aqiDone, setAqiDone] = useState(false);
-  const aqiRef = useRef(null);
+/* ═══════════════════════════════════════════════════
+   ATMOSPHERIC EARTH CORE
+   ═══════════════════════════════════════════════════ */
+function AtmosphericCore() {
+  const [win, setWin] = useState({ w: 1000, h: 800 });
   useEffect(() => {
-    const dur = 2800;
-    const start = performance.now();
-    const ease = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -12 * t));
-    const timer = setTimeout(() => {
-      function step(ts) {
-        const p = Math.min((ts - start) / dur, 1);
-        setAqiVal(Math.round(ease(p) * 168));
-        if (p < 1) aqiRef.current = requestAnimationFrame(step);
-        else setAqiDone(true);
-      }
-      aqiRef.current = requestAnimationFrame(step);
-    }, 1200);
-    return () => { clearTimeout(timer); if (aqiRef.current) cancelAnimationFrame(aqiRef.current); };
+    setWin({ w: window.innerWidth, h: window.innerHeight });
   }, []);
 
-  const percent = 168 / 300;
-  const arcLen = 400 * percent;
+  const x = useMotionValue(win.w / 2);
+  const y = useMotionValue(win.h / 2);
+
+  const rotateX = useSpring(useTransform(y, [0, win.h], [12, -12]), { stiffness: 30, damping: 20 });
+  const rotateY = useSpring(useTransform(x, [0, win.w], [-15, 15]), { stiffness: 30, damping: 20 });
+  
+  // Earth light direction shift based on mouse proximity
+  const lightX = useSpring(useTransform(x, [0, win.w], ['-30%', '30%']), { stiffness: 40, damping: 30 });
+  const lightY = useSpring(useTransform(y, [0, win.h], ['-30%', '30%']), { stiffness: 40, damping: 30 });
+
+  useEffect(() => {
+    const move = (e) => { x.set(e.clientX); y.set(e.clientY); };
+    window.addEventListener('mousemove', move, { passive: true });
+    return () => window.removeEventListener('mousemove', move);
+  }, [x, y]);
+
+  return (
+    <div className="absolute inset-0 pointer-events-none z-0 flex items-center lg:justify-end justify-center overflow-hidden lg:pl-[30%] lg:pt-[5%] pt-[20%] mix-blend-screen opacity-90">
+      
+      {/* Subtle Star Field */}
+      <div className="absolute inset-0 z-0">
+        {Array.from({ length: 50 }).map((_, i) => (
+          <motion.div key={i} className="absolute rounded-full bg-white"
+            style={{
+              width: Math.random() * 2 + 0.5, height: Math.random() * 2 + 0.5,
+              left: `${Math.random() * 100}%`, top: `${Math.random() * 100}%`,
+              opacity: Math.random() * 0.4
+            }}
+            animate={{ opacity: [0.05, 0.5, 0.05] }}
+            transition={{ duration: 3 + Math.random() * 6, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        ))}
+      </div>
+
+      <motion.div 
+        className="relative flex items-center justify-center transform-gpu z-10"
+        style={{ width: '800px', height: '800px', rotateX, rotateY, transformStyle: 'preserve-3d' }}
+      >
+        {/* Deep ambient background glow behind Earth */}
+        <motion.div 
+          className="absolute inset-[10%] rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(0,207,255,0.15) 0%, rgba(0,230,118,0.06) 45%, transparent 75%)', filter: 'blur(70px)' }}
+          animate={{ scale: [1, 1.08, 1], opacity: [0.6, 0.9, 0.6] }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+        />
+
+        {/* ░░ EARTH SPHERE ░░ */}
+        <div className="absolute inset-[24%] rounded-full overflow-hidden"
+          style={{ 
+            background: 'radial-gradient(circle at 35% 35%, #0d2747 0%, #051326 60%, #01040a 100%)',
+            boxShadow: 'inset -30px -30px 80px rgba(0,0,0,0.9), inset 15px 15px 50px rgba(0,207,255,0.3), 0 0 50px rgba(0,207,255,0.2)'
+          }}
+        >
+          {/* Internal Energy Layers (blur + rotation) */}
+          <motion.div className="absolute inset-[-30%] mix-blend-screen opacity-40"
+            style={{ background: 'conic-gradient(from 0deg at 50% 50%, transparent 0%, rgba(0,230,118,0.2) 30%, transparent 50%, rgba(0,207,255,0.25) 80%, transparent 100%)', filter: 'blur(20px)' }}
+            animate={{ rotate: 360 }} transition={{ duration: 35, repeat: Infinity, ease: "linear" }} />
+          
+          <motion.div className="absolute inset-[-20%] mix-blend-screen opacity-30"
+            style={{ background: 'conic-gradient(from 180deg at 50% 50%, transparent 0%, rgba(255,234,0,0.15) 20%, transparent 60%, rgba(255,82,82,0.15) 80%, transparent 100%)', filter: 'blur(30px)' }}
+            animate={{ rotate: -360 }} transition={{ duration: 45, repeat: Infinity, ease: "linear" }} />
+
+          {/* Abstract Continents / Landmass flow */}
+          <motion.div className="absolute top-[10%] left-[10%] w-[50%] h-[40%] bg-accent-green/30 blur-[30px] rounded-[40%] mix-blend-screen" 
+            animate={{ scale: [1, 1.1, 1], x: [0, -10, 0] }} transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }} />
+          <motion.div className="absolute bottom-[15%] right-[20%] w-[60%] h-[50%] bg-accent-cyan/25 blur-[40px] rounded-[45%] mix-blend-screen"
+            animate={{ scale: [1, 1.15, 1], x: [0, 15, 0] }} transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }} />
+            
+          {/* Pollution Zones (Red/Orange hot spots) */}
+          <motion.div className="absolute top-[30%] right-[20%] w-[15%] h-[15%] bg-accent-red/60 blur-[25px] rounded-full mix-blend-screen"
+            animate={{ scale: [1, 1.5, 1], opacity: [0.3, 0.9, 0.3] }} transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }} />
+          <motion.div className="absolute bottom-[25%] left-[30%] w-[20%] h-[18%] bg-[#FFEA00]/40 blur-[30px] rounded-full mix-blend-screen"
+            animate={{ scale: [1, 1.3, 1], opacity: [0.2, 0.7, 0.2] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: 1 }} />
+          <motion.div className="absolute top-[50%] right-[35%] w-[12%] h-[12%] bg-[#FF9100]/50 blur-[20px] rounded-full mix-blend-screen"
+            animate={{ scale: [1, 1.6, 1], opacity: [0.4, 0.8, 0.4] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 2.5 }} />
+
+          {/* Dynamic Light shifting based on cursor */}
+          <motion.div className="absolute inset-[0%] pointer-events-none mix-blend-overlay opacity-60 rounded-full blur-[30px] w-full h-full scale-[1.5]"
+            style={{ background: 'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.45) 0%, transparent 60%)', left: lightX, top: lightY }}
+          />
+        </div>
+
+        {/* Foreground Atmosphere Edge Glow & Halo */}
+        <motion.div className="absolute inset-[24%] rounded-full pointer-events-none mix-blend-screen border-[1px] border-accent-cyan/20"
+          style={{ boxShadow: 'inset 0 0 40px rgba(0,207,255,0.4), 0 0 25px rgba(0,230,118,0.2)' }}
+        />
+        <motion.div className="absolute inset-[22.5%] rounded-full pointer-events-none mix-blend-screen opacity-50"
+          style={{ boxShadow: '0 0 50px rgba(0,207,255,0.2)' }}
+          animate={{ scale: [1, 1.05, 1], opacity: [0.4, 0.7, 0.4] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+        />
+
+        {/* ░░ ATMOSPHERIC FLOW (Multiple Wave-like air currents) ░░ */}
+        <motion.div className="absolute left-[-30%] right-[-30%] h-[200px] top-[40%] border-t-[2px] border-b-[1px] border-accent-cyan/30 rounded-[100%]"
+          style={{ transformStyle: 'preserve-3d', transform: 'rotateX(76deg) rotateY(-10deg)', filter: 'blur(4px)' }}
+          animate={{ scale: [1, 1.05, 1], rotateZ: [0, 8, 0], opacity: [0.4, 0.8, 0.4] }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div className="absolute left-[-40%] right-[-40%] h-[260px] top-[42%] border-t-[3px] border-accent-green/25 rounded-[100%]"
+          style={{ transformStyle: 'preserve-3d', transform: 'rotateX(82deg) rotateZ(15deg)', filter: 'blur(8px)' }}
+          animate={{ scale: [1, 1.08, 1], rotateZ: [15, 5, 15], opacity: [0.3, 0.7, 0.3] }}
+          transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div className="absolute left-[-20%] right-[-20%] h-[160px] top-[32%] border-b-[2px] border-[#FFEA00]/20 rounded-[100%]"
+          style={{ transformStyle: 'preserve-3d', transform: 'rotateX(70deg) rotateY(20deg)', filter: 'blur(3px)' }}
+          animate={{ scale: [1, 1.03, 1], rotateZ: [0, -10, 0], opacity: [0.2, 0.5, 0.2] }}
+          transition={{ duration: 14, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+        />
+        <motion.div className="absolute left-[-50%] right-[-50%] h-[300px] top-[45%] border-t-[1px] border-[#00CFFF]/15 rounded-[100%]"
+          style={{ transformStyle: 'preserve-3d', transform: 'rotateX(85deg) rotateY(-25deg)', filter: 'blur(12px)' }}
+          animate={{ scale: [1, 1.1, 1], rotateZ: [-5, 10, -5], opacity: [0.2, 0.5, 0.2] }}
+          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+        />
+
+        {/* ░░ ORBIT RINGS & PARTICLES ░░ */}
+        <motion.div className="absolute inset-[15%] rounded-full border-[1px] border-accent-cyan/20"
+          style={{ transformStyle: 'preserve-3d', transform: 'rotateX(65deg) rotateY(15deg)' }}
+          animate={{ rotateZ: 360 }} transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+        >
+          <div className="absolute top-[0%] left-[50%] w-2 h-2 bg-white rounded-full shadow-[0_0_12px_rgba(255,255,255,1)]" />
+          <div className="absolute bottom-[10%] right-[20%] w-1.5 h-1.5 bg-accent-cyan rounded-full shadow-[0_0_10px_rgba(0,207,255,1)]" />
+        </motion.div>
+        
+        <motion.div className="absolute inset-[8%] rounded-full border-[0.5px] border-accent-green/30"
+          style={{ transformStyle: 'preserve-3d', transform: 'rotateX(78deg) rotateY(-20deg)' }}
+          animate={{ rotateZ: -360 }} transition={{ duration: 55, repeat: Infinity, ease: "linear" }}
+        >
+          <div className="absolute top-[50%] left-[0%] w-2.5 h-2.5 bg-[#00E676] rounded-full shadow-[0_0_15px_rgba(0,230,118,1)]" style={{ filter: 'blur(1px)' }} />
+          <div className="absolute bottom-[20%] right-[10%] w-1 h-1 bg-[#FFEA00] rounded-full shadow-[0_0_8px_rgba(255,234,0,1)]" />
+        </motion.div>
+        
+        <motion.div className="absolute inset-[0%] rounded-full border-[0.5px] border-white/5"
+          style={{ transformStyle: 'preserve-3d', transform: 'rotateX(55deg) rotateY(40deg)' }}
+          animate={{ rotateZ: 360 }} transition={{ duration: 35, repeat: Infinity, ease: "linear" }}
+        >
+          <div className="absolute bottom-[0%] left-[50%] w-2 h-2 bg-accent-cyan rounded-full shadow-[0_0_15px_rgba(0,207,255,1)]" style={{ filter: 'blur(0.5px)' }} />
+          <div className="absolute top-[20%] right-[30%] w-1.5 h-1.5 bg-accent-red rounded-full shadow-[0_0_10px_rgba(255,82,82,1)]" />
+        </motion.div>
+
+        {/* Free Floating Drifting Particles */}
+        {Array.from({ length: 15 }).map((_, i) => (
+          <motion.div key={i} className="absolute inset-0"
+            style={{ 
+              transformStyle: 'preserve-3d', 
+              transform: `rotateX(${i % 2 === 0 ? 60 + i : -65 - i}deg) rotateY(${i % 3 === 0 ? 30 : -20}deg) rotateZ(${i * 24}deg)` 
+            }}
+            animate={{ rotateZ: [i * 24, i * 24 + 360] }}
+            transition={{ duration: 25 + (i % 5) * 6, repeat: Infinity, ease: "linear" }}
+          >
+            <div className={`absolute top-[${10 + (i % 10)}%] left-[50%] rounded-full ${i % 4 === 0 ? 'bg-accent-green shadow-[0_0_10px_rgba(0,230,118,0.8)]' : 'bg-accent-cyan shadow-[0_0_8px_rgba(0,207,255,0.5)]'}`}
+                 style={{ width: i % 3 === 0 ? '4px' : '2px', height: i % 3 === 0 ? '4px' : '2px', filter: 'blur(0.5px)', opacity: 0.5 + (i % 4) * 0.1 }} />
+          </motion.div>
+        ))}
+
+      </motion.div>
+    </div>
+  );
+}
+
+function HeroSection({ scrollY, onEnter }) {
+  const textY = useTransform(scrollY, [0, 800], [0, -120]);
+  const opacity = useTransform(scrollY, [0, 500], [1, 0]);
 
   return (
     <section className="relative min-h-screen flex items-center overflow-hidden pt-[72px]">
-      {/* Parallax ambient glows */}
-      <motion.div className="absolute top-0 left-[10%] w-[40%] h-[70%] bg-[radial-gradient(ellipse,rgba(0,207,255,0.04)_0%,transparent_60%)] pointer-events-none" style={{ scale: bgScale }} />
-      <motion.div className="absolute bottom-0 right-[5%] w-[35%] h-[50%] bg-[radial-gradient(ellipse,rgba(255,82,82,0.03)_0%,transparent_60%)] pointer-events-none" style={{ scale: bgScale }} />
+      <AtmosphericCore />
 
-      <div className="relative z-10 max-w-[1400px] mx-auto px-8 lg:px-12 w-full grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-        {/* LEFT — Per-line staggered headline */}
-        <motion.div style={{ y: textY, opacity }}>
-          <h1 className="text-[48px] sm:text-[56px] lg:text-[72px] xl:text-[80px] font-black leading-[1.04] -tracking-[3px] mb-7">
+      <div className="relative z-10 max-w-[1400px] mx-auto px-8 lg:px-12 w-full flex items-center">
+        {/* LEFT — Cinematic minimal headline */}
+        <motion.div style={{ y: textY, opacity }} className="max-w-3xl">
+          <h1 className="text-[52px] sm:text-[64px] lg:text-[84px] xl:text-[96px] font-black leading-[1.05] -tracking-[3px] mb-8">
             {HERO_LINES.map((line, i) => (
               <span key={i} className="block">
                 <WordStagger text={line.text} gradient={line.gradient} baseDelay={line.delay} />
@@ -319,155 +456,33 @@ function HeroSection({ scrollY, onEnter }) {
           </h1>
 
           <motion.p
-            className="text-lg lg:text-xl text-text-secondary leading-[1.7] max-w-[520px] mb-10"
+            className="text-lg lg:text-2xl text-text-secondary leading-[1.6] max-w-[560px] mb-12"
             initial={{ opacity: 0, y: 30, filter: 'blur(6px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ delay: 0.95, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           >
-            We translate air quality into real human impact. Precision monitoring for a healthier life.
+            We translate air quality into real human impact. Precision atmospheric intelligence for a healthier life.
           </motion.p>
 
-          <motion.div className="flex items-center gap-4"
+          <motion.div className="flex items-center gap-6"
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.2, duration: 0.7 }}
           >
             <HeroMagneticBtn onClick={onEnter} />
-            <motion.span className="text-[10px] tracking-[2px] text-text-dim font-medium"
+            <motion.span className="text-[11px] tracking-[2px] text-text-dim font-medium uppercase"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }}
             >FREE FOREVER</motion.span>
-          </motion.div>
-        </motion.div>
-
-        {/* RIGHT — AQI Gauge with floating + tilt + pulse */}
-        <motion.div
-          className="flex justify-center lg:justify-end"
-          style={{ y: gaugeY, opacity }}
-        >
-          <motion.div
-            ref={cardRef}
-            className="relative"
-            onMouseMove={onMove} onMouseLeave={onLeave}
-            initial={{ opacity: 0, scale: 0.8, filter: 'blur(16px)' }}
-            animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-            transition={{ delay: 0.8, duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-            style={{ rotateX: springRX, rotateY: springRY, perspective: 1200 }}
-          >
-            {/* Card with subtle floating */}
-            <motion.div className="relative w-[320px] h-[340px] sm:w-[380px] sm:h-[400px] rounded-[32px] border border-white/[0.04] overflow-hidden"
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-              style={{
-                background: 'linear-gradient(170deg, rgba(12,29,51,0.8) 0%, rgba(4,11,22,0.95) 100%)',
-                boxShadow: '0 16px 80px rgba(0,0,0,0.5), 0 0 40px rgba(0,207,255,0.04), inset 0 1px 0 rgba(255,255,255,0.03)',
-              }}
-            >
-              {/* Corner accents */}
-              <motion.div className="absolute top-0 left-0 w-16 h-[1px] bg-gradient-to-r from-accent-cyan/25 to-transparent"
-                initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1.5, duration: 0.6 }} style={{ transformOrigin: 'left' }} />
-              <motion.div className="absolute top-0 left-0 w-[1px] h-16 bg-gradient-to-b from-accent-cyan/25 to-transparent"
-                initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 1.6, duration: 0.6 }} style={{ transformOrigin: 'top' }} />
-              <motion.div className="absolute bottom-0 right-0 w-16 h-[1px] bg-gradient-to-l from-accent-red/15 to-transparent"
-                initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1.7, duration: 0.6 }} style={{ transformOrigin: 'right' }} />
-              <motion.div className="absolute bottom-0 right-0 w-[1px] h-16 bg-gradient-to-t from-accent-red/15 to-transparent"
-                initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 1.8, duration: 0.6 }} style={{ transformOrigin: 'bottom' }} />
-
-              <div className="flex flex-col items-center justify-center h-full relative z-10">
-                <motion.span className="text-[8px] tracking-[4px] text-text-dim font-bold mb-4"
-                  initial={{ opacity: 0, letterSpacing: '8px' }} animate={{ opacity: 1, letterSpacing: '4px' }}
-                  transition={{ delay: 1, duration: 0.8 }}
-                >AQI INDEX</motion.span>
-
-                {/* SVG Gauge */}
-                <div className="relative w-[200px] h-[200px] sm:w-[240px] sm:h-[240px]">
-                  <svg viewBox="0 0 200 200" className="w-full h-full aqi-arc-glow">
-                    <defs>
-                      <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#00E676" />
-                        <stop offset="30%" stopColor="#FFEA00" />
-                        <stop offset="60%" stopColor="#FF9100" />
-                        <stop offset="100%" stopColor="#FF5252" />
-                      </linearGradient>
-                      <filter id="heroGlow">
-                        <feGaussianBlur stdDeviation="4" result="b" />
-                        <feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-                      </filter>
-                    </defs>
-                    {/* Outer breathing ring */}
-                    <motion.circle cx="100" cy="100" r="93" fill="none" stroke="rgba(0,207,255,0.03)" strokeWidth="0.5"
-                      animate={{ opacity: [0.2, 0.6, 0.2], scale: [0.98, 1.02, 0.98] }}
-                      transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                      style={{ transformOrigin: '100px 100px' }}
-                    />
-                    <circle cx="100" cy="100" r="85" fill="none" stroke="rgba(20,45,72,0.3)" strokeWidth="3"
-                      strokeDasharray="400 134" strokeDashoffset="-67" strokeLinecap="round" />
-                    <motion.circle cx="100" cy="100" r="85" fill="none" stroke="url(#heroGrad)" strokeWidth="3"
-                      strokeDashoffset="-67" strokeLinecap="round" filter="url(#heroGlow)"
-                      initial={{ strokeDasharray: '0 534' }}
-                      animate={{ strokeDasharray: `${arcLen} ${534 - arcLen}` }}
-                      transition={{ duration: 2.8, ease: [0.22, 1, 0.36, 1], delay: 1.2 }}
-                    />
-                    {/* Tick marks — staggered fade */}
-                    {Array.from({ length: 20 }).map((_, i) => {
-                      const angle = (i / 20) * 270 - 135;
-                      const rad = (angle * Math.PI) / 180;
-                      return (
-                        <motion.line key={i}
-                          x1={100 + 76 * Math.cos(rad)} y1={100 + 76 * Math.sin(rad)}
-                          x2={100 + (i % 5 === 0 ? 72 : 74) * Math.cos(rad)} y2={100 + (i % 5 === 0 ? 72 : 74) * Math.sin(rad)}
-                          stroke={i % 5 === 0 ? 'rgba(0,207,255,0.12)' : 'rgba(0,207,255,0.04)'}
-                          strokeWidth={i % 5 === 0 ? 1 : 0.5} strokeLinecap="round"
-                          initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                          transition={{ delay: 1.2 + i * 0.04, duration: 0.3 }}
-                        />
-                      );
-                    })}
-                  </svg>
-                  {/* Number + pulse ring on done */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <motion.span
-                      className="text-[72px] sm:text-[84px] font-black -tracking-[4px] leading-none relative"
-                      style={{ textShadow: '0 0 60px rgba(255,82,82,0.25), 0 4px 20px rgba(0,0,0,0.5)' }}
-                      initial={{ opacity: 0, scale: 0.5, filter: 'blur(10px)' }}
-                      animate={aqiDone
-                        ? { opacity: 1, scale: [1, 1.06, 1], filter: 'blur(0px)', textShadow: ['0 0 60px rgba(255,82,82,0.25)', '0 0 120px rgba(255,82,82,0.5)', '0 0 60px rgba(255,82,82,0.25)'] }
-                        : { opacity: 1, scale: 1, filter: 'blur(0px)' }
-                      }
-                      transition={{ delay: aqiDone ? 0 : 1.4, duration: aqiDone ? 0.8 : 1, ease: [0.22, 1, 0.36, 1] }}
-                    >
-                      {aqiVal}
-                    </motion.span>
-                  </div>
-                </div>
-
-                <motion.div className="flex items-center gap-2 mt-2"
-                  initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 3.5, duration: 0.6 }}
-                >
-                  <motion.span className="w-1.5 h-1.5 rounded-full bg-accent-red"
-                    animate={{ scale: [1, 1.4, 1], boxShadow: ['0 0 4px rgba(255,82,82,0.3)', '0 0 14px rgba(255,82,82,0.8)', '0 0 4px rgba(255,82,82,0.3)'] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
-                  />
-                  <span className="text-[10px] tracking-[4px] text-accent-red font-bold" style={{ textShadow: '0 0 15px rgba(255,82,82,0.3)' }}>UNHEALTHY</span>
-                </motion.div>
-              </div>
-
-              {/* Breathing glow behind card */}
-              <motion.div className="absolute -inset-[40%] pointer-events-none"
-                style={{ background: 'radial-gradient(ellipse, rgba(255,82,82,0.06) 0%, transparent 55%)' }}
-                animate={{ scale: [1, 1.15, 1], opacity: [0.3, 0.8, 0.3] }}
-                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-              />
-            </motion.div>
           </motion.div>
         </motion.div>
       </div>
 
       {/* Scroll indicator */}
-      <motion.div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10"
+      <motion.div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10"
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.5, duration: 0.8 }}
       >
-        <span className="text-[8px] tracking-[3px] text-text-dim font-bold">SCROLL TO EXPLORE</span>
-        <motion.div animate={{ y: [0, 6, 0] }} transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}>
-          <ChevronDown size={16} className="text-text-dim" />
+        <span className="text-[9px] tracking-[4px] text-text-dim font-bold">SCROLL</span>
+        <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}>
+          <ChevronDown size={18} className="text-text-dim" />
         </motion.div>
       </motion.div>
     </section>
