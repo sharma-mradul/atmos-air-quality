@@ -1,0 +1,273 @@
+@import "tailwindcss";
+
+/* Smooth scroll for cinematic navigation */
+html {
+  scroll-behavior: smooth;
+}
+
+/* GPU acceleration hints for animated elements */
+.particle, .gradient-text-animated {
+  will-change: transform, opacity;
+}
+
+/* ============================================
+   ATMOS — Design System Tokens (Tailwind v4)
+   Premium Cinematic Edition
+   ============================================ */
+
+@theme {
+  --color-deep: #040B16;
+  --color-navy: #0A192F;
+  --color-card: #0C1D33;
+  --color-card-elevated: #112844;
+  --color-card-hover: #153050;
+  --color-accent-green: #00E676;
+  --color-accent-red: #FF5252;
+  --color-cyan: #00CFFF;
+  --color-accent-cyan: #00CFFF;
+  --color-accent-yellow: #FFEA00;
+  --color-accent-orange: #FF9100;
+  --color-text-primary: #F0F4F8;
+  --color-text-secondary: #7B8CA6;
+  --color-text-dim: #334155;
+  --color-border-subtle: rgba(255,255,255,0.04);
+
+  --font-family-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* ============================================
+   BASE STYLES — Cinematic
+   ============================================ */
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-family-sans);
+  background: var(--color-deep);
+  color: var(--color-text-primary);
+  overflow-x: hidden;
+}
+
+/* Cinematic scrollbar */
+::-webkit-scrollbar { width: 2px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,207,255,0.08); border-radius: 4px; }
+
+/* ============================================
+   GLOW SYSTEM
+   ============================================ */
+.glow-cyan { filter: drop-shadow(0 0 8px rgba(0,207,255,0.5)); }
+.glow-red { filter: drop-shadow(0 0 8px rgba(255,82,82,0.5)); }
+.glow-green { filter: drop-shadow(0 0 8px rgba(0,230,118,0.5)); }
+
+.aqi-arc-glow {
+  filter: drop-shadow(0 0 8px rgba(255,82,82,0.2)) drop-shadow(0 0 20px rgba(255,145,0,0.12));
+}
+
+/* ============================================
+   GLASS SYSTEM — Premium
+   ============================================ */
+.glass {
+  background: rgba(12, 29, 51, 0.55);
+  backdrop-filter: blur(20px) saturate(200%);
+  -webkit-backdrop-filter: blur(20px) saturate(200%);
+}
+
+.glass-heavy {
+  background: rgba(4, 11, 22, 0.92);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+}
+
+.glass-card {
+  background: linear-gradient(165deg, rgba(12,29,51,0.7) 0%, rgba(8,20,36,0.85) 100%);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+
+/* ============================================
+   ANIMATED BACKGROUND GRID
+   ============================================ */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(0,207,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,207,255,0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.bg-grid-animated {
+  background-image:
+    linear-gradient(rgba(0,207,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,207,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: gridPulse 8s ease-in-out infinite;
+}
+
+@keyframes gridPulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.7; }
+}
+
+/* ============================================
+   PARTICLE SYSTEM
+   ============================================ */
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.1; }
+  100% { transform: translateY(-100vh) scale(0.3); opacity: 0; }
+}
+
+.particle {
+  position: fixed;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(0,207,255,0.3);
+  pointer-events: none;
+  animation: floatUp var(--duration, 15s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ============================================
+   CINEMATIC GLOW ORBS
+   ============================================ */
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(20px, -30px) scale(1.1); }
+  50% { transform: translate(-15px, -20px) scale(0.95); }
+  75% { transform: translate(10px, -10px) scale(1.05); }
+}
+
+@keyframes orbBreathe {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+/* ============================================
+   HERO GLOW EFFECT
+   ============================================ */
+.hero-glow {
+  position: relative;
+}
+
+.hero-glow::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(255,82,82,0.08) 0%, rgba(255,145,0,0.04) 40%, transparent 70%);
+  pointer-events: none;
+  animation: orbBreathe 4s ease-in-out infinite;
+}
+
+/* ============================================
+   NUMBER SCRAMBLE ANIMATION
+   ============================================ */
+@keyframes numberReveal {
+  0% { opacity: 0; transform: scale(0.7) translateY(20px); filter: blur(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+}
+
+/* ============================================
+   LANDING PAGE — Gradient Text Animation
+   ============================================ */
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.gradient-text-animated {
+  background: linear-gradient(90deg, #00CFFF, #00E676, #00CFFF, #00E676);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradientShift 6s ease-in-out infinite;
+}
+
+/* Landing page scan line */
+@keyframes scanDown {
+  0% { top: -2px; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* Landing feature card border glow */
+@keyframes borderGlow {
+  0%, 100% { border-color: rgba(0,207,255,0.06); }
+  50% { border-color: rgba(0,207,255,0.15); }
+}
+
+/* Smooth counter-up transition */
+.counter-transition {
+  transition: all 0.1s linear;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================
+   LIGHT BEAMS
+   ============================================ */
+@keyframes beamSweep {
+  0%   { transform: translateX(-120%) rotate(0deg); opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 0.6; }
+  100% { transform: translateX(120vw) rotate(0deg); opacity: 0; }
+}
+
+.light-beam {
+  position: fixed;
+  top: -40%;
+  width: 2px;
+  height: 180%;
+  background: linear-gradient(to bottom, transparent 0%, rgba(0,207,255,0.06) 30%, rgba(0,207,255,0.12) 50%, rgba(0,207,255,0.06) 70%, transparent 100%);
+  pointer-events: none;
+  filter: blur(6px);
+  animation: beamSweep var(--beam-dur, 18s) var(--beam-delay, 0s) linear infinite;
+  transform-origin: center;
+}
+
+/* ============================================
+   NOISE TEXTURE OVERLAY
+   ============================================ */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.018;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+}
+
+/* ============================================
+   PULSE RING — Glow burst on morph
+   ============================================ */
+@keyframes pulseRing {
+  0%   { transform: scale(0.6); opacity: 0.8; }
+  100% { transform: scale(3.5); opacity: 0; }
+}
+
+.pulse-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 82, 82, 0.5);
+  animation: pulseRing 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ============================================
+   CHART MOVING DOT GLOW
+   ============================================ */
+@keyframes dotPulse {
+  0%, 100% { r: 4; opacity: 1; }
+  50%       { r: 7; opacity: 0.6; }
+}

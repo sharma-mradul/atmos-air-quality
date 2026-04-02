@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Atmos — Air Quality Intelligence System. Real-time AQI monitoring, pollutant tracking, health advisories, and atmospheric forecasting.">
+    <title>ATMOS — Air Quality Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- ==================== TOP BAR ==================== -->
+    <header class="top-bar" id="top-bar">
+        <div class="top-bar-left">
+            <button class="menu-btn" id="menu-btn" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="logo">ATMOS</div>
+        </div>
+        <div class="top-bar-subtitle">ATMOSPHERIC INTELLIGENCE // SYSTEM 0.1</div>
+        <div class="top-bar-right">
+            <button class="icon-btn" aria-label="Search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+            <div class="avatar" id="avatar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="app-content" id="app-content">
+
+        <!-- ===== DASHBOARD SCREEN ===== -->
+        <section class="screen active" id="screen-dashboard">
+            <!-- Station Header -->
+            <div class="station-header animate-in">
+                <span class="station-id">STATION ID: TR-0842</span>
+                <h1 class="station-name">Central District Metro</h1>
+                <div class="station-location">
+                    <span class="location-dot"></span>
+                    METROPOLIS CORE, SECTOR 6
+                </div>
+            </div>
+
+            <!-- AQI Ring -->
+            <div class="aqi-ring-container animate-in delay-1">
+                <div class="aqi-ring-card">
+                    <div class="aqi-label-top">AIR QUALITY INDEX</div>
+                    <div class="aqi-ring" id="aqi-ring">
+                        <svg viewBox="0 0 200 200" class="aqi-svg">
+                            <defs>
+                                <linearGradient id="aqi-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" style="stop-color:#00E676"/>
+                                    <stop offset="35%" style="stop-color:#B2FF59"/>
+                                    <stop offset="55%" style="stop-color:#FFEA00"/>
+                                    <stop offset="75%" style="stop-color:#FF9100"/>
+                                    <stop offset="100%" style="stop-color:#FF5252"/>
+                                </linearGradient>
+                                <filter id="arc-glow">
+                                    <feGaussianBlur stdDeviation="3" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                            </defs>
+                            <!-- Outer ambient ring -->
+                            <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(0,207,255,0.03)" stroke-width="1" stroke-dasharray="400 134" stroke-dashoffset="-67"/>
+                            <!-- Background track -->
+                            <circle cx="100" cy="100" r="85" fill="none" stroke="rgba(26,51,80,0.5)" stroke-width="5" stroke-dasharray="400 134" stroke-dashoffset="-67" stroke-linecap="round"/>
+                            <!-- Active arc -->
+                            <circle cx="100" cy="100" r="85" fill="none" stroke="url(#aqi-gradient)" stroke-width="5" stroke-dasharray="0 534" stroke-dashoffset="-67" stroke-linecap="round" class="aqi-arc" id="aqi-arc" filter="url(#arc-glow)"/>
+                            <!-- Inner ambient ring -->
+                            <circle cx="100" cy="100" r="80" fill="none" stroke="rgba(0,207,255,0.02)" stroke-width="0.5" stroke-dasharray="400 134" stroke-dashoffset="-67"/>
+                            <!-- Tick marks -->
+                            <g class="aqi-ticks" id="aqi-ticks"></g>
+                        </svg>
+                        <div class="aqi-center">
+                            <div class="aqi-number" id="aqi-number">0</div>
+                            <div class="aqi-status" id="aqi-status">LOADING</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Advisory Card -->
+            <div class="health-advisory-card animate-in delay-2" id="health-advisory-card">
+                <div class="health-card-header">
+                    <span class="health-card-label">HEALTH ADVISORY</span>
+                    <span class="health-pulse"></span>
+                </div>
+                <div class="health-card-body">
+                    <p class="health-headline">
+                        Current exposure is equivalent to smoking 
+                        <span class="cigarette-count" id="cigarette-count">3</span> 
+                        <span class="cigarette-highlight">cigarettes</span> today.
+                    </p>
+                    <p class="health-description">
+                        Prolonged outdoor activity will cause significant respiratory strain. Avoid high-exertion tasks in the Central District area.
+                    </p>
+                </div>
+                <div class="health-card-actions">
+                    <a href="#" class="health-btn">
+                        VIEW HEALTH PROFILE
+                    </a>
+                    <button class="health-share-btn" aria-label="Share">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pollutant / Telemetry Cards -->
+            <div class="telemetry-section animate-in delay-3">
+                <h2 class="section-title">TELEMETRY / POLLUTANTS</h2>
+                <div class="pollutant-grid" id="pollutant-grid">
+                    <!-- Filled by JS -->
+                </div>
+            </div>
+
+            <!-- Live Plume Tracking -->
+            <div class="plume-section animate-in delay-4">
+                <div class="plume-card">
+                    <div class="plume-map" id="plume-map">
+                        <div class="plume-overlay"></div>
+                        <div class="plume-particles" id="plume-particles"></div>
+                        <div class="plume-label">⬤ LIVE PLUME TRACKING</div>
+                    </div>
+                    <div class="plume-stats">
+                        <div class="plume-stat">
+                            <span class="plume-stat-icon">🌡</span>
+                            <div>
+                                <div class="plume-stat-label">TEMPERATURE</div>
+                                <div class="plume-stat-value">24.2°C</div>
+                            </div>
+                        </div>
+                        <div class="plume-stat">
+                            <span class="plume-stat-icon">💧</span>
+                            <div>
+                                <div class="plume-stat-label">HUMIDITY</div>
+                                <div class="plume-stat-value">62%</div>
+                            </div>
+                        </div>
+                        <div class="plume-stat">
+                            <span class="plume-stat-icon">💨</span>
+                            <div>
+                                <div class="plume-stat-label">WIND VELOCITY</div>
+                                <div class="plume-stat-value">12.4 km/h</div>
+                            </div>
+                        </div>
+                        <div class="plume-stat">
+                            <span class="plume-stat-icon">🔵</span>
+                            <div>
+                                <div class="plume-stat-label">PRESSURE</div>
+                                <div class="plume-stat-value">1012 hPa</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== LOCAL SCREEN ===== -->
+        <section class="screen" id="screen-local">
+            <div class="screen-header animate-in">
+                <span class="screen-tag">LOCAL INTELLIGENCE</span>
+                <h1 class="screen-title">Nearby<br>Stations</h1>
+            </div>
+            <div class="local-cards animate-in delay-1">
+                <div class="local-station-card">
+                    <div class="local-station-info">
+                        <div class="local-station-name">Industrial Zone Alpha</div>
+                        <div class="local-station-distance">2.4 km NW</div>
+                    </div>
+                    <div class="local-station-aqi aqi-unhealthy">189</div>
+                    <div class="local-station-bar">
+                        <div class="local-bar-fill" style="width: 63%; background: #FF5252;"></div>
+                    </div>
+                </div>
+                <div class="local-station-card">
+                    <div class="local-station-info">
+                        <div class="local-station-name">Riverside Park Monitor</div>
+                        <div class="local-station-distance">1.1 km SE</div>
+                    </div>
+                    <div class="local-station-aqi aqi-moderate">87</div>
+                    <div class="local-station-bar">
+                        <div class="local-bar-fill" style="width: 29%; background: #FFEA00;"></div>
+                    </div>
+                </div>
+                <div class="local-station-card">
+                    <div class="local-station-info">
+                        <div class="local-station-name">Central Library Node</div>
+                        <div class="local-station-distance">0.6 km E</div>
+                    </div>
+                    <div class="local-station-aqi aqi-good">42</div>
+                    <div class="local-station-bar">
+                        <div class="local-bar-fill" style="width: 14%; background: #00E676;"></div>
+                    </div>
+                </div>
+                <div class="local-station-card">
+                    <div class="local-station-info">
+                        <div class="local-station-name">Highway Corridor B7</div>
+                        <div class="local-station-distance">3.8 km N</div>
+                    </div>
+                    <div class="local-station-aqi aqi-unhealthy">156</div>
+                    <div class="local-station-bar">
+                        <div class="local-bar-fill" style="width: 52%; background: #FF9100;"></div>
+                    </div>
+                </div>
+                <div class="local-station-card">
+                    <div class="local-station-info">
+                        <div class="local-station-name">University Campus</div>
+                        <div class="local-station-distance">4.2 km SW</div>
+                    </div>
+                    <div class="local-station-aqi aqi-good">35</div>
+                    <div class="local-station-bar">
+                        <div class="local-bar-fill" style="width: 12%; background: #00E676;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="local-map-placeholder animate-in delay-2">
+                <div class="map-visual">
+                    <div class="map-grid"></div>
+                    <div class="map-pin" style="top:30%;left:45%"><span class="map-pin-value">189</span></div>
+                    <div class="map-pin map-pin-green" style="top:55%;left:65%"><span class="map-pin-value">87</span></div>
+                    <div class="map-pin map-pin-good" style="top:60%;left:40%"><span class="map-pin-value">42</span></div>
+                    <div class="map-pin" style="top:20%;left:50%"><span class="map-pin-value">156</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== FORECAST SCREEN ===== -->
+        <section class="screen" id="screen-forecast">
+            <div class="screen-header animate-in">
+                <span class="screen-tag">ATMOSPHERIC INTELLIGENCE // SYSTEM 0.1</span>
+                <h1 class="screen-title">5-DAY<br>FORECAST</h1>
+                <div class="forecast-optimal">
+                    <span class="optimal-label">OPTIMAL CONDITIONS PREDICTED</span>
+                    <span class="optimal-day">SATURDAY</span>
+                    <span class="optimal-aqi">AQI 22</span>
+                </div>
+            </div>
+
+            <!-- AQI Projection Chart -->
+            <div class="forecast-chart-card animate-in delay-1">
+                <div class="chart-header">
+                    <h3 class="chart-title">AQI PROJECTION TREND</h3>
+                    <div class="chart-tabs">
+                        <button class="chart-tab active" data-tab="realtime">REAL-TIME</button>
+                        <button class="chart-tab" data-tab="forecast">FORECAST</button>
+                    </div>
+                </div>
+                <div class="chart-subtitle">Predictive Modelling<br>Based on meteorological particulates</div>
+                <div class="chart-container" id="forecast-chart">
+                    <canvas id="aqi-forecast-canvas"></canvas>
+                </div>
+                <div class="chart-days">
+                    <span>WED 24</span>
+                    <span>THU 25</span>
+                    <span>FRI 26</span>
+                    <span class="chart-day-peak">SAT 27 (PEAK)</span>
+                    <span>SUN 28</span>
+                </div>
+            </div>
+
+            <!-- PM2.5 Concentration -->
+            <div class="forecast-metric-card animate-in delay-2">
+                <div class="metric-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="4 4"/></svg>
+                </div>
+                <h3 class="metric-title">PM2.5 CONCENTRATION</h3>
+                <div class="metric-value-row">
+                    <span class="metric-big-value">12.4</span>
+                    <span class="metric-unit">μg/m³</span>
+                </div>
+                <p class="metric-desc">Particles are within acceptable range for 84% of the simulated forecast period.</p>
+            </div>
+
+            <!-- Atmospheric Drivers -->
+            <div class="atmospheric-drivers animate-in delay-3">
+                <h3 class="drivers-title">ATMOSPHERIC DRIVERS</h3>
+                <div class="driver-row">
+                    <span class="driver-label">Wind Velocity</span>
+                    <span class="driver-value">14 km/h N</span>
+                </div>
+                <div class="driver-row">
+                    <span class="driver-label">Humidity Index</span>
+                    <div class="driver-bar-track">
+                        <div class="driver-bar-fill" style="width: 62%;"></div>
+                    </div>
+                    <span class="driver-value">62%</span>
+                </div>
+            </div>
+
+            <!-- Info Cards -->
+            <div class="forecast-info-cards animate-in delay-4">
+                <div class="info-card">
+                    <div class="info-card-icon info-card-green">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="2"><path d="M18 10h-4V4a2 2 0 00-4 0v6H6l6 8 6-8z"/></svg>
+                    </div>
+                    <h4 class="info-card-title">Ventilation Index</h4>
+                    <p class="info-card-desc">High air turnover rates expected this weekend. Ideal for outdoor activity.</p>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-icon info-card-yellow">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFEA00" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    </div>
+                    <h4 class="info-card-title">UV Radiation</h4>
+                    <p class="info-card-desc">Moderate UV levels today. AI forecasted during peak AQI clarity windows.</p>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-icon info-card-red">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF5252" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <h4 class="info-card-title">Pollutant Alert</h4>
+                    <p class="info-card-desc">Brief spike in Ozone expected Friday evening due to stagnant thermal layers.</p>
+                </div>
+            </div>
+
+            <!-- Sensor Status -->
+            <div class="sensor-status animate-in delay-4">
+                <div class="sensor-dot"></div>
+                <span class="sensor-text">SENSOR ARRAY // ACS-18</span>
+                <br>
+                <span class="sensor-sub">Monitoring Sector P1 – Mode 0x82 FS</span>
+            </div>
+        </section>
+
+        <!-- ===== HEALTH SCREEN ===== -->
+        <section class="screen" id="screen-health">
+            <div class="screen-header animate-in">
+                <span class="screen-tag">BIOMETRIC ADVISORY</span>
+                <h1 class="screen-title">Health<br>Impact</h1>
+            </div>
+            <div class="health-summary-card animate-in delay-1">
+                <div class="health-risk-level">
+                    <span class="risk-badge risk-high">HIGH RISK</span>
+                    <span class="risk-aqi">AQI 168</span>
+                </div>
+                <p class="health-summary-text">Current air quality poses significant health risks for sensitive groups and moderate risks for the general population.</p>
+            </div>
+            <div class="health-cards-grid animate-in delay-2">
+                <div class="health-impact-card">
+                    <div class="impact-icon">🫁</div>
+                    <h4>Respiratory</h4>
+                    <p>Reduced lung function. Avoid strenuous outdoor exercise.</p>
+                    <div class="impact-severity high">Severity: High</div>
+                </div>
+                <div class="health-impact-card">
+                    <div class="impact-icon">❤️</div>
+                    <h4>Cardiovascular</h4>
+                    <p>Increased strain on the heart. Monitor blood pressure.</p>
+                    <div class="impact-severity moderate">Severity: Moderate</div>
+                </div>
+                <div class="health-impact-card">
+                    <div class="impact-icon">👁️</div>
+                    <h4>Eye Irritation</h4>
+                    <p>Burning and watering likely. Wear protective eyewear.</p>
+                    <div class="impact-severity moderate">Severity: Moderate</div>
+                </div>
+                <div class="health-impact-card">
+                    <div class="impact-icon">🧠</div>
+                    <h4>Cognitive</h4>
+                    <p>Potential reduced focus and mild headaches from prolonged exposure.</p>
+                    <div class="impact-severity low">Severity: Low</div>
+                </div>
+            </div>
+            <div class="health-recommendations animate-in delay-3">
+                <h3 class="section-title">RECOMMENDATIONS</h3>
+                <div class="recommendation-item">
+                    <span class="rec-icon">🏠</span>
+                    <div>
+                        <strong>Stay Indoors</strong>
+                        <p>Keep windows closed. Use air purifiers if available.</p>
+                    </div>
+                </div>
+                <div class="recommendation-item">
+                    <span class="rec-icon">😷</span>
+                    <div>
+                        <strong>Wear N95 Mask</strong>
+                        <p>Essential for outdoor travel in current conditions.</p>
+                    </div>
+                </div>
+                <div class="recommendation-item">
+                    <span class="rec-icon">💊</span>
+                    <div>
+                        <strong>Carry Medication</strong>
+                        <p>Keep rescue inhalers and allergy medication nearby.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== CITIES SCREEN ===== -->
+        <section class="screen" id="screen-cities">
+            <div class="screen-header animate-in">
+                <span class="screen-tag">GLOBAL NETWORK</span>
+                <h1 class="screen-title">City<br>Comparison</h1>
+            </div>
+            <div class="city-list animate-in delay-1">
+                <div class="city-card" data-aqi="168">
+                    <div class="city-rank">01</div>
+                    <div class="city-info">
+                        <div class="city-name">Central District</div>
+                        <div class="city-country">Metropolis</div>
+                    </div>
+                    <div class="city-aqi-box aqi-unhealthy">
+                        <span class="city-aqi-val">168</span>
+                        <span class="city-aqi-label">Unhealthy</span>
+                    </div>
+                </div>
+                <div class="city-card" data-aqi="142">
+                    <div class="city-rank">02</div>
+                    <div class="city-info">
+                        <div class="city-name">New Delhi</div>
+                        <div class="city-country">India</div>
+                    </div>
+                    <div class="city-aqi-box aqi-unhealthy">
+                        <span class="city-aqi-val">142</span>
+                        <span class="city-aqi-label">USG</span>
+                    </div>
+                </div>
+                <div class="city-card" data-aqi="98">
+                    <div class="city-rank">03</div>
+                    <div class="city-info">
+                        <div class="city-name">Beijing</div>
+                        <div class="city-country">China</div>
+                    </div>
+                    <div class="city-aqi-box aqi-moderate">
+                        <span class="city-aqi-val">98</span>
+                        <span class="city-aqi-label">Moderate</span>
+                    </div>
+                </div>
+                <div class="city-card" data-aqi="72">
+                    <div class="city-rank">04</div>
+                    <div class="city-info">
+                        <div class="city-name">Los Angeles</div>
+                        <div class="city-country">United States</div>
+                    </div>
+                    <div class="city-aqi-box aqi-moderate">
+                        <span class="city-aqi-val">72</span>
+                        <span class="city-aqi-label">Moderate</span>
+                    </div>
+                </div>
+                <div class="city-card" data-aqi="34">
+                    <div class="city-rank">05</div>
+                    <div class="city-info">
+                        <div class="city-name">Stockholm</div>
+                        <div class="city-country">Sweden</div>
+                    </div>
+                    <div class="city-aqi-box aqi-good">
+                        <span class="city-aqi-val">34</span>
+                        <span class="city-aqi-label">Good</span>
+                    </div>
+                </div>
+                <div class="city-card" data-aqi="18">
+                    <div class="city-rank">06</div>
+                    <div class="city-info">
+                        <div class="city-name">Reykjavik</div>
+                        <div class="city-country">Iceland</div>
+                    </div>
+                    <div class="city-aqi-box aqi-good">
+                        <span class="city-aqi-val">18</span>
+                        <span class="city-aqi-label">Good</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== BOTTOM NAV ==================== -->
+    <nav class="bottom-nav" id="bottom-nav">
+        <button class="nav-item active" data-screen="dashboard" id="nav-dashboard">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>DASHBOARD</span>
+        </button>
+        <button class="nav-item" data-screen="local" id="nav-local">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>LOCAL</span>
+        </button>
+        <button class="nav-item" data-screen="forecast" id="nav-forecast">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>FORECAST</span>
+        </button>
+        <button class="nav-item" data-screen="health" id="nav-health">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+            <span>HEALTH</span>
+        </button>
+        <button class="nav-item" data-screen="cities" id="nav-cities">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+            <span>CITIES</span>
+        </button>
+    </nav>
+
+    <script src="app.js"></script>
+</body>
+</html>
